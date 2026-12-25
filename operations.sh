@@ -10,7 +10,13 @@ tables=(./Databases/$db_name/*/)
 tables=("${tables[@]%/}")       # step 1: remove the trailing /
 tables=("${tables[@]##*/}")     # step 2: remove everything up to the last /
 
-# We use quotes to tread spaced values as a single word
+# If there are no tables, exit
+if [[ ${#tables[@]} -eq 0 ]]; then
+    echo "$db_name is currently empty. Create a table first."
+    exit 1
+fi
+
+# We use quotes to treat spaced values as a single word
 select choice in "${tables[@]}"
 do
     # Using double brackets is a bash keyword and safer
@@ -21,7 +27,9 @@ do
     echo "Invalid choice, try again"
 done
 
+data_path=./Databases/$db_name/$choice/data.csv
 metadata_path=./Databases/$db_name/$choice/metadata
+
 names=$(grep '^names=' $metadata_path | cut -d= -f2)
 types=$(grep '^types=' $metadata_path | cut -d= -f2)
 
@@ -32,6 +40,9 @@ types=$(grep '^types=' $metadata_path | cut -d= -f2)
 IFS=, read -r -a names <<< $names
 IFS=, read -r -a types <<< $types
 
+# Read primary keys
+readarray -t primary_keys < <(cut -d, -f1 "$data_path")
+
 echo
 echo "Required columns: ${names[@]}"
 
@@ -39,26 +50,53 @@ echo "Required columns: ${names[@]}"
 row_parts=()
 for i in "${!names[@]}"
 do
-    read -r -p "${names[i]} (${types[i]}): " 
-
-    while [[ ${types[i]} == "int" && ! "$REPLY" =~ ^[0-9]+$ ]]
+    while [[ true ]]
     do
-        echo "Invalid input (not integer). Enter a valid integer."
-        read -r -p "${names[i]} (${types[i]}): "
-    done
+        read -r -p "${names[i]} (${types[i]}): " input
 
-    while [[ "$REPLY" =~ , ]]
-    do
-        echo "Invalid input (contains comma \",\"). Enter a valid string."
-        read -r -p "${names[i]} (${types[i]}): "
-    done
+        # Validate no empty primary key
+        # -z works with leading and trailing spaces because read strips them if the result is store in a variable (unlike using REPLY)
+        if [[ i -eq 0 && -z "$input" ]]; then
+            echo "Invalid input (Empty Primary key). Enter a valid non-empty primary key"
+            continue
+        fi
 
-    row_parts+=("$REPLY") # without () it would append text to the first element
+        # Validate integer inputs
+        if [[ ${types[i]} == "int" && ! "$input" =~ ^[0-9]+$ ]]; then
+            echo "Invalid input (not integer). Enter a valid integer."
+            continue
+        fi
+
+        # Validate no comma
+        if [[ "$input" =~ , ]]; then
+            echo "Invalid input (contains comma \",\"). Enter a valid string."
+            continue
+        fi
+
+        # Validate primary key uniqueness
+        if [[ i -eq 0 ]]; then
+            unique=true
+            for key in "${primary_keys[@]}"
+            do
+                if [[ $input == "$key" ]]; then
+                    unique=false
+                    break
+                fi
+            done
+
+            if [[ $unique == false ]]; then
+                echo "Primary key $input already exists. Enter a unique primary key."
+                echo "Note: Last primary key is ${primary_keys[-1]}"
+                continue
+            fi
+        fi
+
+        row_parts+=("$input") # without () it would append text to the first element
+        break
+    done
 done
 
 row=$(IFS=,; echo "${row_parts[*]}")
-
-data_path=./Databases/$db_name/$choice/data.csv
 
 # Add a new line if the file doesn't end with one (in case of manual entry of data was done)
 if [[ -n $(tail -c 1 "$data_path") ]]; then
