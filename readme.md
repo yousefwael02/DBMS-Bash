@@ -11,7 +11,12 @@ DBMS/
 ├── main.sh
 ├── database.sh
 ├── table.sh
-├── operations.sh
+├── operations/
+│   ├── common.sh
+│   ├── insert.sh
+│   ├── select.sh
+│   ├── delete.sh
+│   └── update.sh
 ├── validation.sh
 └── Databases/
     ├── DB1/
