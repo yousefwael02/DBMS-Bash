@@ -1,51 +1,10 @@
 #!/usr/bin/bash
 
-
-list_tables() {
-    local db_path=$1 # ./Databases/DB1
-
-    # expand unmatched glob to empty array instead of literaly text
-    shopt -s nullglob
-    local tables=("$db_path"/*/) 
-    shopt -u nullglob
-
-    tables=("${tables[@]%/}")       # step 1: remove the trailing /
-    tables=("${tables[@]##*/}")     # step 2: remove everything up to the last /
-    
-    # If there are no tables, exit
-    if [[ ${#tables[@]} -eq 0 ]]; then
-        local db_name=${db_path%/}
-        db_name=${db_name##*/}
-        echo "$db_name is currently empty. Create a table first." >&2
-        return 1
-    fi
-
-    printf '%s\n' "${tables[@]}"
-    return 0
-}
-
-get_table() {
-    local db_path=$1
-    local output
-    output=$(list_tables "$db_path") # || return 1
-    if [[ $? == 1 ]]; then return 1; fi
-
-    local tables
-    readarray -t tables <<< "$output"
-
-    local choice
-    select choice in "${tables[@]}"
-    do
-        # Using double brackets is a bash keyword and safer
-        # if the input is an invalid menu number, choice stores an empty value
-        if [[ -n $choice ]]
-        then
-            break
-        fi
-        echo "Invalid choice, try again" >&2
-    done
-    echo "$choice"
-}
+# since sourcing runs from the dir where the script is ran from, it's safer to use this
+# BASH_SOURCE[0] is the path of this file
+# dirname keeps the dir path only and remove the file
+# Then we can access common.sh since we know its our sibling
+source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
 insert_into_table() {
     local db_path=$1
