@@ -1,11 +1,13 @@
 #!/usr/bin/bash
 
-# expand unmatched glob to empty array instead of literaly text
-shopt -s nullglob
 
 list_tables() {
     local db_path=$1 # ./Databases/DB1
+
+    # expand unmatched glob to empty array instead of literaly text
+    shopt -s nullglob
     local tables=("$db_path"/*/) 
+    shopt -u nullglob
 
     tables=("${tables[@]%/}")       # step 1: remove the trailing /
     tables=("${tables[@]##*/}")     # step 2: remove everything up to the last /
