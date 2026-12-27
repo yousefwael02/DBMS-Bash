@@ -34,3 +34,21 @@ get_table() {
     done
     echo "$choice"
 }
+
+get_primary_key() {
+    local pk_type=$1
+    local primary_key
+
+    # Validate PK in case of int
+    while true
+    do
+        read -r -p "Input primary key: " primary_key
+        if [[ $pk_type == "int" && ! "$primary_key" =~ ^[0-9]+$ ]]; then
+            echo "Invalid primary key. Enter an integer primary key."  >&2
+            continue
+        fi
+        break
+    done
+    
+    echo "$primary_key"
+}

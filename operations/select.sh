@@ -70,19 +70,7 @@ select_from_table() {
                 local types=$(grep '^types=' <<< "$metadata" | cut -d= -f2)
                 IFS=, read -r -a types <<< "$types"
 
-                echo "Input primary key:"
-                local primary_key
-
-                # Validate PK in case of int
-                while [[ true ]]
-                do
-                    read -r primary_key
-                    if [[ ${types[0]} == "int" && ! "$primary_key" =~ ^[0-9]+$ ]]; then
-                        echo "Invalid primary key. Enter an integer primary key."  >&2
-                        continue
-                    fi
-                    break
-                done
+                local primary_key=$(get_primary_key ${types[0]})
 
                 display_row_by_pk "$data" "$metadata" "$primary_key"
                 return 0
