@@ -2,21 +2,7 @@
 
 list_tables() {
     local db_path=$1 # ./Databases/DB1
-
-    # expand unmatched glob to empty array instead of literaly text
-    shopt -s nullglob
-    local tables=("$db_path"/*/) 
-    shopt -u nullglob
-
-    tables=("${tables[@]%/}")       # step 1: remove the trailing /
-    tables=("${tables[@]##*/}")     # step 2: remove everything up to the last /
-    
-    # If there are tables, print it
-    if [[ ${#tables[@]} -gt 0 ]]; then
-        printf '%s\n' "${tables[@]}"
-    fi
-
-    return 0
+    ls $db_path
 }
 
 get_table() {
