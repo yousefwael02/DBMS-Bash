@@ -52,3 +52,14 @@ get_primary_key() {
     
     echo "$primary_key"
 }
+
+get_types() {
+    # outputs types, line separated, from metadata
+    local meta_path=$1
+    grep '^types=' "$meta_path" | cut -d= -f2 | tr , '\n'
+}
+
+get_pk_type() {
+    local meta_path=$1
+    grep '^types=' "$meta_path" | cut -d= -f2 | cut -d, -f1
+}
