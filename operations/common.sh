@@ -63,3 +63,9 @@ get_pk_type() {
     local meta_path=$1
     grep '^types=' "$meta_path" | cut -d= -f2 | cut -d, -f1
 }
+
+get_columns() {
+    # outputs columns, line separated, from metadata
+    local meta_path=$1
+    grep '^names=' "$meta_path" | cut -d= -f2 | tr , '\n'
+}
