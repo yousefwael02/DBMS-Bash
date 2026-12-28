@@ -5,6 +5,7 @@
 # dirname keeps the dir path only and remove the file
 # Then we can access common.sh since we know its our sibling
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/../validation.sh"
 
 insert_into_table() {
     local db_path=$1
@@ -24,11 +25,6 @@ insert_into_table() {
     IFS=, read -r -a names <<< "$names"
     IFS=, read -r -a types <<< "$types"
 
-    # Read primary keys
-    # -t removes trailing newlines
-    local primary_keys
-    readarray -t primary_keys < <(cut -d, -f1 "$data_path")
-
     echo
     echo "Required columns: ${names[@]}"
 
@@ -38,47 +34,11 @@ insert_into_table() {
     local i
     for i in "${!names[@]}"
     do
-        while [[ true ]]
+        while true
         do
             read -r -p "${names[i]} (${types[i]}): " input
 
-            # Validate no empty primary key
-            # -z works with leading and trailing spaces because read strips them if the result is store in a variable (unlike using REPLY)
-            if [[ i -eq 0 && -z "$input" ]]; then
-                echo "Invalid input (Empty Primary key). Enter a valid non-empty primary key" >&2
-                continue
-            fi
-
-            # Validate integer inputs
-            if [[ ${types[i]} == "int" && ! "$input" =~ ^[0-9]+$ ]]; then
-                echo "Invalid input (not integer). Enter a valid integer."  >&2
-                continue
-            fi
-
-            # Validate no comma
-            if [[ "$input" =~ , ]]; then
-                echo "Invalid input (contains comma \",\"). Enter a valid string." >&2
-                continue
-            fi
-
-            # Validate primary key uniqueness
-            if [[ i -eq 0 ]]; then
-                local unique=true
-                local key
-                for key in "${primary_keys[@]}"
-                do
-                    if [[ $input == "$key" ]]; then
-                        unique=false
-                        break
-                    fi
-                done
-
-                if [[ $unique == false ]]; then
-                    echo "Primary key $input already exists. Enter a unique primary key."  >&2
-                    echo "Note: Last primary key is ${primary_keys[-1]}"  >&2
-                    continue
-                fi
-            fi
+            validate_input "$input" "${types[i]}" "$i" "$data_path" || continue
 
             row_parts+=("$input") # without () it would append text to the first element
             break

@@ -1,0 +1,82 @@
+#!/usr/bin/bash
+
+# Each function returns 0 if the value is valid, otherwise prints why and returns 1
+
+validate_not_empty() {
+    local input=$1
+
+    if [[ -z $input ]]; then
+        echo "Invalid input (Empty Primary key). Enter a valid non-empty primary key" >&2
+        return 1
+    fi
+}
+
+validate_int() {
+    local input=$1
+
+    if [[ ! $input =~ ^[0-9]+$ ]]; then
+        echo "Invalid input (not integer). Enter a valid integer." >&2
+        return 1
+    fi
+}
+
+validate_no_comma() {
+    local input=$1
+
+    if [[ $input =~ , ]]; then
+        echo "Invalid input (contains comma \",\"). Enter a valid string." >&2
+        return 1
+    fi
+}
+
+validate_unique_pk() {
+    local input=$1
+    local data_path=$2
+    local primary_keys
+    readarray -t primary_keys < <(cut -d, -f1 "$data_path")
+
+    local key
+    for key in "${primary_keys[@]}"
+    do
+        if [[ $input == "$key" ]]; then
+            echo "Primary key $input already exists. Enter a unique primary key." >&2
+            echo "Note: Last primary key is ${primary_keys[-1]}" >&2
+            return 1
+        fi
+    done
+}
+
+# Runs every check that applies to a value of the column at the given index
+validate_input() {
+    local input=$1
+    local type=$2
+    local index=$3
+    local data_path=$4
+
+    # The first column is the primary key
+    if [[ $index -eq 0 ]]; then
+        validate_not_empty "$input" || return 1
+    fi
+
+    if [[ $type == "int" ]]; then
+        validate_int "$input" || return 1
+    fi
+
+    validate_no_comma "$input" || return 1
+
+    if [[ $index -eq 0 ]]; then
+        validate_unique_pk "$input" "$data_path" || return 1
+    fi
+}
+
+validate_pk_exists() {
+    local pk=$1
+    local data_path=$2
+
+    if ! awk -F, -v pk="$pk" '$1 == pk {found=1; exit} END {exit !found}' "$data_path"; then
+        echo "No data for primary key $pk" >&2
+        return 1
+    fi
+
+    return 0
+}
