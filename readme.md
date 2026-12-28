@@ -56,7 +56,9 @@ The column names, types and row fields all follow the same order.
 
 ### Rules
 
-- The first column is always the primary key, and its values must be unique.
+- The first column is always the primary key, and its values must be unique and non empty.
 - There are two data types: `int` (digits only) and `string`.
+- Leading zeros are removed from `int` values, so `007` is stored as `7`.
+- Any column except the primary key can be left empty.
 - Values and column names can't contain commas.
 - Table and column names start with a letter and contain only letters, digits and underscores.
