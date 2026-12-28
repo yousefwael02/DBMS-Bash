@@ -47,6 +47,7 @@ validate_unique_pk() {
 }
 
 # Runs every check that applies to a value of the column at the given index
+# And returns it (relevant for removing leading 0s in case of integers)
 validate_input() {
     local input=$1
     local type=$2
@@ -58,8 +59,10 @@ validate_input() {
         validate_not_empty "$input" || return 1
     fi
 
-    if [[ $type == "int" ]]; then
+    # Validate int only if non-empty (empty values allowed for non-pk)
+    if [[ $type == "int" && -n $input ]]; then
         validate_int "$input" || return 1
+        input=$((10#$input))
     fi
 
     validate_no_comma "$input" || return 1
@@ -67,6 +70,8 @@ validate_input() {
     if [[ $index -eq 0 ]]; then
         validate_unique_pk "$input" "$data_path" || return 1
     fi
+
+    echo "$input"
 }
 
 validate_pk_exists() {

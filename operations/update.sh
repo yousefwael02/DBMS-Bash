@@ -52,7 +52,7 @@ update_table_by_pk() {
     while true
     do
         read -r -p "Input new value: " update_val
-        validate_input "$update_val" "${types[col_index]}" "$col_index" "$data_path" || continue
+        update_val=$(validate_input "$update_val" "${types[col_index]}" "$col_index" "$data_path") || continue
         break
     done
     

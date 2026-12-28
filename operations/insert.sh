@@ -37,8 +37,7 @@ insert_into_table() {
         while true
         do
             read -r -p "${names[i]} (${types[i]}): " input
-
-            validate_input "$input" "${types[i]}" "$i" "$data_path" || continue
+            input=$(validate_input "$input" "${types[i]}" "$i" "$data_path") || continue
 
             row_parts+=("$input") # without () it would append text to the first element
             break

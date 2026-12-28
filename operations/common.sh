@@ -44,9 +44,9 @@ get_primary_key() {
     while true
     do
         read -r -p "Input primary key: " primary_key
-        if [[ $pk_type == "int" && ! "$primary_key" =~ ^[0-9]+$ ]]; then
-            echo "Invalid primary key. Enter an integer primary key."  >&2
-            continue
+        if [[ $pk_type == "int" ]]; then
+            validate_int "$primary_key" || continue
+            primary_key=$((10#$primary_key))
         fi
         break
     done
