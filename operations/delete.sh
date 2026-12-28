@@ -16,20 +16,22 @@ delete_from_table() {
         return 0
     fi
 
-    # Get and validate PK type
+    # Get and validate PK
     local pk_type=$(get_pk_type "$meta_path")
     local primary_key=$(get_primary_key $pk_type)
+    validate_pk_exists "$primary_key" "$data_path" || return 0
 
     # Delete if exists
-    local before=$(wc -l < "$data_path")
-    sed -i "/^$primary_key,/d" "$data_path" || return 1
-    local after=$(wc -l < "$data_path")
+    # Using ($1 "") concats an empty string to enforce string comparison
+    # Which would otherwise, for example, delete both 7 and 07 for string codes
+    awk -i inplace -v pk="$primary_key" \
+    'BEGIN {FS=OFS=","} ($1 "") !=pk {print $0}' "$data_path"
 
-    if [[ $before != $after ]]; then
+    if [[ $? == 0 ]]; then
         echo "Data deleted successfully."
+        return 0
     else
-        echo "No data for primary key $primary_key"
+        echo "Failed to delete data." >&2
+        return 1
     fi
-
-    return 0
 }

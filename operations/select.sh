@@ -32,7 +32,7 @@ display_row_by_pk() {
     local primary_key=$3
 
     local column_names=$(grep '^names=' "$meta_path" | cut -d= -f2)
-    local row=$(awk -F, -v primary_key="$primary_key" '$1==primary_key {print $0}' "$data_path")
+    local row=$(awk -F, -v primary_key="$primary_key" '($1"") == primary_key {print $0}' "$data_path")
 
     if [[ -n $row ]]; then
         display_table "$row" "$column_names"

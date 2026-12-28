@@ -73,7 +73,7 @@ validate_pk_exists() {
     local pk=$1
     local data_path=$2
 
-    if ! awk -F, -v pk="$pk" '$1 == pk {found=1; exit} END {exit !found}' "$data_path"; then
+    if ! awk -F, -v pk="$pk" '($1 "") == pk {found=1; exit} END {exit !found}' "$data_path"; then
         echo "No data for primary key $pk" >&2
         return 1
     fi

@@ -58,7 +58,7 @@ update_table_by_pk() {
     
     # Update
     awk -i inplace -v pk="$primary_key" -v fn="$field_num" -v val="$update_val" \
-    'BEGIN {FS=OFS=","} $1==pk {$fn= val} 1' "$data_path"
+    'BEGIN {FS=OFS=","} ($1 "") == pk {$fn= val} 1' "$data_path"
 
     if [[ $? == 0 ]]; then
         echo "Value updated successfully."
