@@ -13,17 +13,12 @@ insert_into_table() {
     table=$(get_table "$db_path") || return 1
 
     local data_path="$db_path/$table/data.csv"
-    local metadata_path="$db_path/$table/metadata"
+    local meta_path="$db_path/$table/metadata"
 
-    local names=$(grep '^names=' "$metadata_path" | cut -d= -f2)
-    local types=$(grep '^types=' "$metadata_path" | cut -d= -f2)
-
-    # Set the Internal Field Separator to ,
-    # Only affects the command since its written on the same line
-    # -r treats \ as literal, -a means the result should be stored as an array
-    # "names" is the variable where the result is stored
-    IFS=, read -r -a names <<< "$names"
-    IFS=, read -r -a types <<< "$types"
+    local names
+    local types
+    readarray -t names < <(get_columns "$meta_path")
+    readarray -t types < <(get_types "$meta_path")
 
     echo
     echo "Required columns: ${names[@]}"

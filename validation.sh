@@ -35,15 +35,12 @@ validate_unique_pk() {
     local primary_keys
     readarray -t primary_keys < <(cut -d, -f1 "$data_path")
 
-    local key
-    for key in "${primary_keys[@]}"
-    do
-        if [[ $input == "$key" ]]; then
-            echo "Primary key $input already exists. Enter a unique primary key." >&2
-            echo "Note: Last primary key is ${primary_keys[-1]}" >&2
-            return 1
-        fi
-    done
+    # The key must not exist, so its "No data" message is discarded
+    if validate_pk_exists "$input" "$data_path" 2>/dev/null; then
+        echo "Primary key $input already exists. Enter a unique primary key." >&2
+        echo "Note: Last primary key is ${primary_keys[-1]}" >&2
+        return 1
+    fi
 }
 
 # Runs every check that applies to a value of the column at the given index
