@@ -32,11 +32,11 @@ connect_database() {
 			case $REPLY in
 				1) create_table
 					;;
-				2) list_tables $DATABASE/$DBNAME
+				2) list_tables
 					;;
-				3) drop_table $DATABASE/$DBNAME
+				3) drop_table
 					;;
-				4) store_table_metadata $DATABASE/$DBNAME
+				4) store_table_metadata
 					;;
 				5) echo "Returning to main menu"
 					break
