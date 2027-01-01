@@ -13,7 +13,6 @@ insert_into_table() {
     readarray -t names < <(get_columns "$meta_path")
     readarray -t types < <(get_types "$meta_path")
 
-    echo
     echo "Required columns: ${names[@]}"
 
     # an array that we will make a string later
@@ -40,6 +39,7 @@ insert_into_table() {
     fi
 
     echo "$row" >> "$data_path"
+    echo
     echo "Data recorded successfully."
     return 0
 }

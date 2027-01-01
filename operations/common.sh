@@ -21,17 +21,27 @@ get_table() {
     local tables
     readarray -t tables <<< "$output"
 
+    # Use stderr because callers capture stdout as the table name
+    echo "Select a table (q to cancel):" >&2
     local choice
     select choice in "${tables[@]}"
     do
         # Using double brackets is a bash keyword and safer
         # if the input is an invalid menu number, choice stores an empty value
-        if [[ -n $choice ]]
+        if [[ -n $choice || $REPLY == "q" ]]
         then
             break
         fi
         echo "Invalid choice, try again" >&2
     done
+    echo >&2
+
+    # choice is empty if the user typed q or pressed Ctrl+D
+    # Returning 1 makes the callers stop, since they use: || return 1
+    if [[ -z $choice ]]; then
+        echo "Operation cancelled" >&2
+        return 1
+    fi
     echo "$choice"
 }
 

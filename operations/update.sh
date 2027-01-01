@@ -23,6 +23,7 @@ update_table_by_pk() {
     validate_pk_exists "$primary_key" "$data_path" || return 0
 
     # Print row for reference
+    echo
     display_row_by_pk "$data_path" "$meta_path" "$primary_key"
 
     # Get update column
@@ -31,17 +32,25 @@ update_table_by_pk() {
     readarray -t columns < <(get_columns "$meta_path")
     readarray -t types < <(get_types "$meta_path")
     
-    echo "Select the column to update:"
+    echo
+    echo "Select the column to update (q to cancel):"
     local update_col
-    select update_col in "${columns[@]}" "Abort Operation!"
+    select update_col in "${columns[@]}"
     do
         # Using double brackets is a bash keyword and safer
         # if the input is an invalid menu number, choice stores an empty value
-        if [[ $update_col == "Abort Operation!" ]]; then return 0; fi
-        if [[ -n $update_col ]]; then break; fi
+        if [[ -n $update_col || $REPLY == "q" ]]; then break; fi
 
         echo "Invalid choice, try again" >&2
     done
+
+    echo
+
+    # update_col is empty if the user typed q or pressed Ctrl+D
+    if [[ -z $update_col ]]; then
+        echo "Operation cancelled"
+        return 0
+    fi
 
     # Get Update value
     local update_val
@@ -59,6 +68,7 @@ update_table_by_pk() {
     'BEGIN {FS=OFS=","} ($1 "") == pk {$fn= val} 1' "$data_path"
 
     if [[ $? == 0 ]]; then
+        echo
         echo "Value updated successfully."
         display_row_by_pk "$data_path" "$meta_path" "$primary_key"
         return 0

@@ -9,7 +9,10 @@ display_table() {
     local data=$1
     local column_names=$2
 
-    { echo "$column_names"; echo "$data"; } | column -t -s , -o "  |  " | sed $'1s/.*/\e[4m&\e[0m/'
+    # The comma added to each line makes an empty last column, so the real last column gets padded
+    # Then remove the extra separator, keeping the padding so the underline spans the full width
+    { echo "$column_names"; echo "$data"; } | sed 's/$/,/' | column -t -s , -o "  |  " |
+        sed -e 's/  |  *$//' -e $'1s/.*/\e[4m&\e[0m/'
     return 0
 }
 
@@ -54,9 +57,11 @@ select_from_table() {
         return 0
     fi
 
+    echo "Choose what to display (q to cancel):"
     local choice
     select choice in "All rows" "Row by primary key"
     do
+        echo
         case $REPLY in
             1) 
                 display_all_rows "$data_path" "$meta_path"
@@ -66,7 +71,12 @@ select_from_table() {
                 local pk_type=$(get_pk_type "$meta_path")
                 local primary_key=$(get_primary_key "$pk_type")
 
+                echo
                 display_row_by_pk "$data_path" "$meta_path" "$primary_key"
+                return 0
+                ;;
+            q)
+                echo "Operation cancelled"
                 return 0
                 ;;
             *) echo "Invalid Choice"

@@ -26,6 +26,7 @@ delete_from_table() {
     'BEGIN {FS=OFS=","} ($1 "") !=pk {print $0}' "$data_path"
 
     if [[ $? == 0 ]]; then
+        echo
         echo "Data deleted successfully."
         return 0
     else
