@@ -32,13 +32,17 @@ validate_no_comma() {
 validate_unique_pk() {
     local input=$1
     local data_path=$2
+    local type=$3
     local primary_keys
     readarray -t primary_keys < <(cut -d, -f1 "$data_path")
 
     # The key must not exist, so its "No data" message is discarded
     if validate_pk_exists "$input" "$data_path" 2>/dev/null; then
         echo "Primary key $input already exists. Enter a unique primary key." >&2
-        echo "Note: Last primary key is ${primary_keys[-1]}" >&2
+        # The last key only hints at the next one if the keys are numbers
+        if [[ $type == "int" ]]; then
+            echo "Note: Last primary key is ${primary_keys[-1]}" >&2
+        fi
         return 1
     fi
 }
@@ -65,7 +69,7 @@ validate_input() {
     validate_no_comma "$input" || return 1
 
     if [[ $index -eq 0 ]]; then
-        validate_unique_pk "$input" "$data_path" || return 1
+        validate_unique_pk "$input" "$data_path" "$type" || return 1
     fi
 
     echo "$input"
