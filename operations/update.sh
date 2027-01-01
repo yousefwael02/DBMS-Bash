@@ -71,6 +71,10 @@ update_table_by_pk() {
     if [[ $? == 0 ]]; then
         echo
         echo "Value updated successfully."
+        # If the primary key itself was updated, the row now has the new key
+        if [[ $col_index -eq 0 ]]; then
+            primary_key=$update_val
+        fi
         display_row_by_pk "$data_path" "$meta_path" "$primary_key"
         return 0
     else
