@@ -1,6 +1,4 @@
-source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
-source "$(dirname "${BASH_SOURCE[0]}")/select.sh"
-source "$(dirname "${BASH_SOURCE[0]}")/../validation.sh"
+#!/usr/bin/bash
 
 update_table_by_pk() {
     local db_path=$1

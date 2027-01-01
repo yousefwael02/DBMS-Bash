@@ -5,9 +5,6 @@
 # 3) Rows where <column> = <value>
 #    - List columns
 
-# For get_table
-source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
-
 display_table() {
     local data=$1
     local column_names=$2

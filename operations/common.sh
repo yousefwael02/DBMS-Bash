@@ -1,5 +1,4 @@
 #!/usr/bin/bash
-source "$(dirname "${BASH_SOURCE[0]}")/../validation.sh"
 
 list_tables() {
     local db_path=$1 # ./Databases/DB1

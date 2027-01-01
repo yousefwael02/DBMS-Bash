@@ -1,12 +1,5 @@
 #!/usr/bin/bash
 
-# since sourcing runs from the dir where the script is ran from, it's safer to use this
-# BASH_SOURCE[0] is the path of this file
-# dirname keeps the dir path only and remove the file
-# Then we can access common.sh since we know its our sibling
-source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
-source "$(dirname "${BASH_SOURCE[0]}")/../validation.sh"
-
 insert_into_table() {
     local db_path=$1
     local table

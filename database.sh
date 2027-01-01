@@ -1,7 +1,5 @@
 #!/bin/bash
 
-source ./table.sh
-
 DATABASE="Databases"
 
 if [ ! -d $DATABASE ]; then
@@ -24,10 +22,12 @@ list_databases() {
 
 connect_database() {
 	read -p "Enter database name: " DBNAME
-	if [ ! -d $DATABASE/$DBNAME ]; then
+	local db_path=$DATABASE/$DBNAME
+
+	if [ ! -d "$db_path" ]; then
 		echo "Database does not exsit"
 	else
-		select choice in "Create table" "List tables" "Drop tables" "Store table metadata" "return to main menu"
+		select choice in "Create table" "List tables" "Drop tables" "Select from Table" "Insert to Table" "Update Table" "Delete from Table" "return to main menu"
 		do
 			case $REPLY in
 				1) create_table
@@ -36,9 +36,15 @@ connect_database() {
 					;;
 				3) drop_table
 					;;
-				4) store_table_metadata
+				4) select_from_table "$db_path"
 					;;
-				5) echo "Returning to main menu"
+				5) insert_into_table "$db_path"
+					;;
+				6) update_table_by_pk "$db_path"
+					;;
+				7) delete_from_table "$db_path"
+					;;
+				8) echo "Returning to main menu"
 					break
 					;;
 				*) echo "Invalid choice"

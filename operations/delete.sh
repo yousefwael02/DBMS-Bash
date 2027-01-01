@@ -1,7 +1,5 @@
 #!/usr/bin/bash
 
-source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
-
 delete_from_table() {
     local db_path=$1
     local table
