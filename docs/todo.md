@@ -3,20 +3,20 @@ Edge cases and issues to handle, highest priority first in each section.
 # Must handle immediately
 
 ## 1. Empty database or table name (Yousef)
-- [ ] **Data loss:** an empty name in Drop Table makes `rm -rf` delete the whole current database. If the database name was also left empty at Connect, it deletes all databases.
-- [ ] Create Database and Create Table report "already exists", and Connect accepts an empty name.
+- [ DONE ] **Data loss:** an empty name in Drop Table makes `rm -rf` delete the whole current database. If the database name was also left empty at Connect, it deletes all databases.
+- [ DONE ] Create Database and Create Table report "already exists", and Connect accepts an empty name.
 
 ## 2. Create Table accepts anything (Yousef)
-- [ ] The column count and data types are not validated, so a table can be saved with broken metadata.
+- [ DONE ] The column count and data types are not validated, so a table can be saved with broken metadata.
 
 ## 3. Drop Database is not implemented (Yousef)
-- [ ] Choosing it in the main menu only prints a message (`main.sh`). It is a required feature.
+- [ DONE ] Choosing it in the main menu only prints a message (`main.sh`). It is a required feature.
 
 ## 4. Databases folder depends on where you run the script (Yousef)
 - [ ] `database.sh` uses the relative path `Databases`, so the folder is created in the current directory. The project description wants it in the same location as the script.
 
 ## 5. `COLUMNS` name clash (Yousef)
-- [ ] `table.sh` uses `COLUMNS` (not `local`) for the number of table columns. `select` uses the same variable to lay out menus, so creating a table changes how later menus look. Rename it.
+- [ DONE ] `table.sh` uses `COLUMNS` (not `local`) for the number of table columns. `select` uses the same variable to lay out menus, so creating a table changes how later menus look. Rename it.
 
 # Other
 
