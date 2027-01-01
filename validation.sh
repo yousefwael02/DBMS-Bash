@@ -29,6 +29,18 @@ validate_no_comma() {
     fi
 }
 
+# For table and column names
+validate_name() {
+    local name=$1
+
+    if [[ -z $name ]]; then
+        echo "Invalid input (empty name). Enter a valid name." >&2
+        return 1
+    fi
+
+    validate_no_comma "$name"
+}
+
 validate_unique_pk() {
     local input=$1
     local data_path=$2
