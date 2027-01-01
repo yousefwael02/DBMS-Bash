@@ -17,7 +17,8 @@ update_table_by_pk() {
 
     # Get and validate PK type
     local pk_type=$(get_pk_type "$meta_path")
-    local primary_key=$(get_primary_key $pk_type)
+    local primary_key # on its own line, because local would hide the exit status
+    primary_key=$(get_primary_key "$pk_type") || return 1
 
     # Validate PK existance
     validate_pk_exists "$primary_key" "$data_path" || return 0
@@ -58,7 +59,7 @@ update_table_by_pk() {
     local col_index=$((REPLY-1))
     while true
     do
-        read -r -p "Input new value: " update_val
+        read -r -p "Input new value: " update_val || return 1 # read fails on Ctrl+D
         update_val=$(validate_input "$update_val" "${types[col_index]}" "$col_index" "$data_path") || continue
         break
     done

@@ -16,7 +16,8 @@ delete_from_table() {
 
     # Get and validate PK
     local pk_type=$(get_pk_type "$meta_path")
-    local primary_key=$(get_primary_key $pk_type)
+    local primary_key # on its own line, because local would hide the exit status
+    primary_key=$(get_primary_key "$pk_type") || return 1
     validate_pk_exists "$primary_key" "$data_path" || return 0
 
     # Delete if exists

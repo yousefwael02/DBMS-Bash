@@ -69,7 +69,8 @@ select_from_table() {
                 ;;
             2) 
                 local pk_type=$(get_pk_type "$meta_path")
-                local primary_key=$(get_primary_key "$pk_type")
+                local primary_key # on its own line, because local would hide the exit status
+                primary_key=$(get_primary_key "$pk_type") || return 1
 
                 echo
                 display_row_by_pk "$data_path" "$meta_path" "$primary_key"

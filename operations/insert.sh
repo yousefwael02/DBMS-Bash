@@ -23,7 +23,7 @@ insert_into_table() {
     do
         while true
         do
-            read -r -p "${names[i]} (${types[i]}): " input
+            read -r -p "${names[i]} (${types[i]}): " input || return 1 # read fails on Ctrl+D
             input=$(validate_input "$input" "${types[i]}" "$i" "$data_path") || continue
 
             row_parts+=("$input") # without () it would append text to the first element

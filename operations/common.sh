@@ -52,7 +52,7 @@ get_primary_key() {
     # Validate PK in case of int
     while true
     do
-        read -r -p "Input primary key: " primary_key
+        read -r -p "Input primary key: " primary_key || return 1 # read fails on Ctrl+D
         if [[ $pk_type == "int" ]]; then
             validate_int "$primary_key" || continue
             primary_key=$((10#$primary_key))
