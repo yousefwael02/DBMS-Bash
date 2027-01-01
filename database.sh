@@ -2,17 +2,19 @@
 
 DATABASE="Databases"
 
-if [ ! -d $DATABASE ]; then
+if [[ ! -d $DATABASE ]]; then
 	mkdir -p $DATABASE
 fi
 
 create_database() {
 	read -p "Enter database name: " DBNAME
-	if [ -d $DATABASE/$DBNAME ]; then
+	if [[ -d "$DATABASE/$DBNAME" && -n "$DBNAME" ]]; then
 		echo "Database already exists"
-	else
+	elif [[ -n "$DBNAME" ]]; then
 		mkdir $DATABASE/$DBNAME
 		echo "Database created successfully"
+	else
+		echo "Please enter a valid name"
 	fi
 }
 
@@ -53,7 +55,19 @@ connect_database() {
 	fi
 }
 
+drop_database() {
+	read -p "Enter database name: " DBNAME
+	local db_path=$DATABASE/$DBNAME
 
+	if [[ ! -d $db_path && -n $DBNAME ]]; then
+		echo "Database does not exist"
+	elif [[ -n $DBNAME ]]; then
+		rm -rf $db_path
+		echo "Database deleted successfully"
+	else
+		echo "Enter a valid name"
+	fi
+}
 
 
 

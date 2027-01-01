@@ -17,7 +17,7 @@ do
 			;;
 		3) connect_database
 			;;
-		4) echo "Dropping a Database"
+		4) drop_database
 			;;
 		5) echo "Exiting"
 			break
