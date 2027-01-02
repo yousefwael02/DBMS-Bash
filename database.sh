@@ -38,7 +38,7 @@ connect_database() {
 			case $REPLY in
 				1) create_table
 					;;
-				2) list_tables
+				2) list_tables "$db_path"
 					;;
 				3) drop_table
 					;;

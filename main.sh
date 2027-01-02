@@ -1,10 +1,9 @@
 #!/bin/bash
 
 SCRIPT_DIR=$(dirname "${BASH_SOURCE[0]}")
-DATABASE="$SCRIPT_DIR/Databases" # used by database.sh and table.sh, so set it before sourcing them
+DATABASE="$SCRIPT_DIR/Databases" # used by database.sh and the table scripts, so set it before sourcing them
 
-# table.sh must come after common.sh: both define list_tables, and the last one wins
-for file in "$SCRIPT_DIR"/operations/*.sh "$SCRIPT_DIR"/{database,table,validation}.sh
+for file in "$SCRIPT_DIR"/lib/*.sh "$SCRIPT_DIR"/table/*.sh "$SCRIPT_DIR"/database.sh
 do
 	source "$file"
 done

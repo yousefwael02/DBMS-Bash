@@ -10,14 +10,16 @@ Users can create, list, connect to and drop databases. Inside a database, they c
 DBMS/
 ├── main.sh
 ├── database.sh
-├── table.sh
-├── operations/
-│   ├── common.sh
+├── table/
+│   ├── create.sh
+│   ├── drop.sh
 │   ├── insert.sh
 │   ├── select.sh
-│   ├── delete.sh
-│   └── update.sh
-├── validation.sh
+│   ├── update.sh
+│   └── delete.sh
+├── lib/
+│   ├── common.sh
+│   └── validation.sh
 └── Databases/
     ├── DB1/
     │   ├── Students/

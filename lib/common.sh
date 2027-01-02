@@ -2,7 +2,7 @@
 
 list_tables() {
     local db_path=$1 # ./Databases/DB1
-    ls $db_path
+    ls "$db_path"
 }
 
 get_table() {
